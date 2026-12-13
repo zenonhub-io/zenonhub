@@ -6,6 +6,7 @@ namespace App\Actions\Sync;
 
 use App\Models\Nom\Orchestrator;
 use App\Models\Nom\Pillar;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -31,7 +32,7 @@ class Orchestrators
                 ->get($apiUrl)
                 ->throw()
                 ->json('data.orchestrators');
-        } catch (RequestException $e) {
+        } catch (ConnectionException|RequestException $e) {
             Log::error('Sync Orchestrators - Failed to fetch orchestrator list', [
                 'url' => $apiUrl,
                 'error' => $e->getMessage(),
