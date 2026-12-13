@@ -158,6 +158,21 @@ test('spam reasons are exported without removing the user', function () {
         ->and($users[0]['spam_reasons'])->toBe(['random_username', 'unrelated_email']);
 });
 
+test('profiles with no filled field are left out', function () {
+    $empty = ['name' => null, 'bio' => null, 'avatar' => null, 'website' => null, 'email' => null, 'x' => null, 'telegram' => null, 'github' => null, 'discord' => null, 'medium' => null];
+
+    SocialProfile::factory()->for(Account::factory()->create(), 'profileable')->create($empty);
+    SocialProfile::factory()->for(Pillar::factory()->create(), 'profileable')->create(['name' => ' ', 'bio' => ''] + $empty);
+    $kept = Token::factory()->create();
+    SocialProfile::factory()->for($kept, 'profileable')->create(['telegram' => 'https://t.me/zenon'] + $empty);
+
+    $files = readExport(app(BuildHubExport::class)->build());
+
+    expect($files['social_profiles.json'])->toHaveCount(1)
+        ->and($files['social_profiles.json'][0]['key'])->toBe($kept->token_standard)
+        ->and($files['manifest.json']['counts']['social_profiles'])->toBe(1);
+});
+
 test('users are ordered by id and an empty site exports empty lists', function () {
     $files = readExport(app(BuildHubExport::class)->build());
 

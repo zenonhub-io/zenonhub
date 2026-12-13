@@ -186,6 +186,12 @@ class BuildHubExport
         $rows = [];
 
         foreach (SocialProfile::query()->whereIn('profileable_type', array_keys($types))->orderBy('id')->get() as $profile) {
+            // Viewing a page created an empty profile, so a profile with no filled field holds nothing to move.
+            if (collect(['name', 'bio', 'avatar', 'website', 'email', 'x', 'telegram', 'github', 'discord', 'medium'])
+                ->every(fn (string $field): bool => trim((string) $profile->{$field}) === '')) {
+                continue;
+            }
+
             [$type, $column, $query] = $types[$profile->profileable_type];
             $key = (clone $query)->whereKey($profile->profileable_id)->value($column);
 
