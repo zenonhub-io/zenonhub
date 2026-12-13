@@ -8,6 +8,8 @@ use App\Models\Nom\Pillar;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Nom\NetworkSeeder;
 use Database\Seeders\Test\PillarsSeeder;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 
 uses()->group('nom', 'nom-actions', 'sync-orchestrators');
@@ -105,6 +107,18 @@ it('removes inactive orchestrators', function () {
         'pillar_id' => $pillar->id,
         'is_active' => false,
     ]);
+
+    Orchestrators::run();
+
+    expect(Orchestrator::count())->toBe(2);
+});
+
+it('keeps the orchestrators and does not throw when the status api cannot be reached', function () {
+
+    Orchestrators::run();
+
+    Http::swap(new Factory);
+    Http::fake(fn () => throw new ConnectionException('cURL error 6: Could not resolve host'));
 
     Orchestrators::run();
 
